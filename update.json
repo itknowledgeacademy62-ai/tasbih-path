@@ -1,0 +1,9 @@
+{
+  "versionCode": 3,
+  "versionName": "2.0",
+  "notesBn": "নামাজের রিমাইন্ডার এখন অ্যাপ বন্ধ থাকলেও বাজবে, আর ফোন রিস্টার্টের পরেও নিজে থেকে বসে যাবে।\nরিমাইন্ডারের সময় এখন ওয়াক্তের সঙ্গে ঋতু অনুযায়ী বদলাবে।\nহিসাবের ব্যাকআপ ফাইল বের করা আর ফিরিয়ে আনার ব্যবস্থা এসেছে।\nনতুন সংস্করণ এলে অ্যাপ নিজেই জানিয়ে দেবে।",
+  "apkUrl": "https://github.com/itknowledgeacademy62-ai/tasbih-path/releases/download/v2.0/TasbihPath.apk",
+  "sha256": "2a534f9757d6031b0224c2611d0d9e1f1aff6496bc940a1fc8da021a67599707",
+  "sizeBytes": 1665345,
+  "contentPacks": []
+}
