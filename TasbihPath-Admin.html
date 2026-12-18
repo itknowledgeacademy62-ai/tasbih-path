@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>তাসবিহ পাঠ — অ্যাডমিন</title>
+<style>
+:root{--green:#0b5d4e;--green2:#0e7a66;--cream:#fdf8ec;--card:#ffffff;--ink:#1c2b27;--muted:#5b6b66;--gold:#c39a3a;--bad:#a4261f;--badbg:#fdecea;--ok:#0b5d4e;--okbg:#e6f3ef;--warnbg:#fff4d6;--line:#ddd3ba}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Noto Sans Bengali",sans-serif;background:var(--cream);color:var(--ink);font-size:17px;line-height:1.65}
+header{background:var(--green);color:#fdf8ec;padding:22px 18px 18px}
+header h1{margin:0;font-size:26px}
+header p{margin:6px 0 0;opacity:.92}
+main{max-width:760px;margin:0 auto;padding:16px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 1px 4px rgba(28,43,39,.06)}
+h2{margin:0 0 8px;font-size:21px;color:var(--green)}
+h3{margin:18px 0 6px;font-size:18px;color:var(--green)}
+p{margin:8px 0}
+.muted{color:var(--muted);font-size:15px}
+label{display:block;font-weight:600;margin:14px 0 4px}
+label .hint{font-weight:400;color:var(--muted);font-size:14px;display:block}
+input[type=text],input[type=number],select,textarea{width:100%;padding:12px;border:1px solid #b9bfae;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:120px}
+textarea.small{min-height:70px}
+button{font:inherit;font-weight:700;border:0;border-radius:11px;padding:13px 18px;cursor:pointer;background:var(--green2);color:#fff;margin:8px 6px 8px 0}
+button.secondary{background:#e9e2cb;color:var(--ink)}
+button.danger{background:#f3d9d7;color:var(--bad);padding:8px 13px}
+button.big{width:100%;font-size:18px;padding:16px}
+button:disabled{opacity:.45}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{flex:1;min-width:150px;background:#e9e2cb;color:var(--ink)}
+.tabs button.on{background:var(--green);color:#fff}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fffdf6}
+.item h4{margin:0;font-size:17px;color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>div{flex:1;min-width:130px}
+.msg{border-radius:11px;padding:12px 14px;margin:12px 0;display:none}
+.msg.bad{display:block;background:var(--badbg);color:var(--bad)}
+.msg.ok{display:block;background:var(--okbg);color:var(--ok)}
+.msg.warn{display:block;background:var(--warnbg)}
+.msg ul{margin:4px 0;padding-left:22px}
+.order{background:var(--green);color:#fdf8ec;border-radius:12px;padding:16px;font-size:19px;font-weight:700;text-align:center;margin:14px 0;line-height:1.8}
+.order .last{color:#ffd98a}
+ol.check{padding-left:24px}
+ol.check li{margin:12px 0}
+a{color:var(--green2);font-weight:700;word-break:break-all}
+code{background:#f0ead6;padding:1px 6px;border-radius:6px;font-size:15px;word-break:break-all}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0}
+.kv b{color:var(--muted);font-weight:600}
+.hidden{display:none!important}
+.filebox{border:2px dashed #b9bfae;border-radius:12px;padding:16px;text-align:center;margin:10px 0}
+input[type=file]{max-width:100%;font:inherit}
+.dl{display:block;width:100%;text-align:center;background:var(--green2);color:#fff;border-radius:11px;padding:15px;margin:10px 0;text-decoration:none;font-size:18px}
+.dl.gold{background:var(--gold);color:#221a05}
+.checkline{display:flex;gap:10px;align-items:flex-start;margin:10px 0}
+.checkline input{width:24px;height:24px;flex:none;margin-top:3px}
+footer{color:var(--muted);font-size:14px;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>তাসবিহ পাঠ — অ্যাডমিন</h1>
+  <p>নিজের ফোন থেকেই আপডেট ছাড়ার জায়গা। এখানে কোনো পাসওয়ার্ড, টোকেন বা সইয়ের চাবি চাওয়া হয় না, আর কিছু কোথাও পাঠানোও হয় না — সব হিসাব আপনার ডিভাইসেই হয়।</p>
+</header>
+<main>
+
+<section class="card" id="currentCard">
+  <h2>১. এখন কী ছাড়া আছে</h2>
+  <p class="muted">আগে এইটা জানা দরকার, নইলে নতুন ফাইলটা পুরোনোটার সঙ্গে মিলবে না।</p>
+  <div id="currentMsg" class="msg"></div>
+  <div id="currentView"></div>
+  <button id="fetchBtn" type="button">ইন্টারনেট থেকে আবার আনুন</button>
+  <button id="manualToggle" type="button" class="secondary">ইন্টারনেটে না এলে নিজে দিন</button>
+  <div id="manualBox" class="hidden">
+    <p class="muted">GitHub থেকে <code>update.json</code> ফাইলটা নামিয়ে এখানে বাছুন, অথবা ফাইলের লেখাটা কপি করে নিচের ঘরে বসান।</p>
+    <div class="filebox"><input type="file" id="currentFile" accept=".json,application/json,text/plain"></div>
+    <label for="currentPaste">অথবা লেখাটা এখানে বসান</label>
+    <textarea id="currentPaste" class="small" placeholder='{"versionCode": 3, ...}'></textarea>
+    <button id="pasteBtn" type="button">এই লেখাটাই ব্যবহার করুন</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>২. কী ছাড়তে চান?</h2>
+  <div class="tabs">
+    <button type="button" id="tabPack" class="on">নতুন তাফসির / দোয়া / হাদিস</button>
+    <button type="button" id="tabApk">অ্যাপের নতুন সংস্করণ</button>
+  </div>
+  <p class="muted" id="modeHint"></p>
+</section>
+
+<!-- প্যাক -->
+<section class="card" id="packCard">
+  <h2>লেখার প্যাক বানান</h2>
+  <p>এতে অ্যাপের নতুন সংস্করণ লাগে না। প্যাকটা ছাড়লে সবার অ্যাপে সেটিংসের ভেতরে ওটা নামানোর বোতাম আসবে, নামিয়ে নিলে অফলাইনেও পড়া যাবে।</p>
+
+  <label for="packKind">কী ধরনের লেখা?</label>
+  <select id="packKind">
+    <option value="tafsir">তাফসির</option>
+    <option value="dua">দোয়া</option>
+    <option value="hadith">হাদিস</option>
+  </select>
+
+  <label for="packTitle">প্যাকের নাম, বাংলায়
+    <span class="hint">মানুষ অ্যাপে ঠিক এই নামটাই দেখবে। যেমন: সূরা কাহফের তাফসির</span></label>
+  <input type="text" id="packTitle" maxlength="160">
+
+  <label for="packId">ইংরেজি ছোট পরিচয়
+    <span class="hint">শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর ড্যাশ (-) চলবে, ফাঁক রাখা যাবে না। যেমন: tafsir-kahf — ফাইলের নামও এটা দিয়েই হবে। আগের কোনো প্যাক শোধরাতে চাইলে ওটার পরিচয়টাই হুবহু লিখুন, তাহলে এই টুল নিজে সংস্করণ বাড়িয়ে দেবে।</span></label>
+  <input type="text" id="packId" maxlength="80" placeholder="tafsir-kahf" autocapitalize="none" autocorrect="off" spellcheck="false">
+  <div id="packIdNote" class="msg"></div>
+
+  <h3 id="itemsHead">ভেতরের লেখাগুলো</h3>
+  <div id="items"></div>
+  <button type="button" id="addItem" class="secondary">+ আরেকটা যোগ করুন</button>
+
+  <p class="muted">একটা যত্নের কথা: তাফসির বা অনুবাদের লেখা যেখান থেকে নিচ্ছেন, ওদের অনুমতি বা লাইসেন্সটা দেখে নেবেন, আর উৎসের ঘরে কোথা থেকে নেওয়া তা লিখে দেবেন।</p>
+  <div id="packMsg" class="msg"></div>
+  <button type="button" id="makePack" class="big">ফাইল দুটো বানিয়ে দিন</button>
+  <div id="packOut"></div>
+</section>
+
+<!-- APK -->
+<section class="card hidden" id="apkCard">
+  <h2>অ্যাপের নতুন সংস্করণ ছাড়ুন</h2>
+  <div class="msg warn" style="display:block">
+    <b>আগে একটা কথা পরিষ্কার করে নিই: এই টুল APK বানায় না।</b>
+    তৈরি APK ফাইলটা আপনার কাছে আগে থেকে থাকতে হবে — যেমন কেউ কম্পিউটারে সোর্স কোড থেকে বানিয়ে, একই সইয়ের চাবি দিয়ে সই করে পাঠিয়ে দিয়েছে। এই টুল সেই তৈরি ফাইলটার যাচাই-চিহ্ন (SHA-256) আর আকার নিজে মেপে আপডেটের খবরটা বানিয়ে দেয়, যাতে হাতে কপি করতে গিয়ে ভুল না হয়।
+  </div>
+
+  <label>তৈরি APK ফাইলটা বাছুন</label>
+  <div class="filebox"><input type="file" id="apkFile" accept=".apk,application/vnd.android.package-archive"></div>
+  <div id="apkInfo"></div>
+
+  <div class="row">
+    <div>
+      <label for="versionName">মানুষ যে নম্বরটা দেখবে
+        <span class="hint">যেমন 2.1 — আগেরটার থেকে আলাদা হতে হবে, নইলে GitHub-এ একই নামের রিলিজ দুবার হবে না।</span></label>
+      <input type="text" id="versionName" placeholder="2.1" autocapitalize="none" spellcheck="false">
+    </div>
+    <div>
+      <label for="versionCode">ভেতরের নম্বর (versionCode)
+        <span class="hint">Android এই নম্বর দেখেই বোঝে কোনটা নতুন। আগের চেয়ে বড় হতেই হবে।</span></label>
+      <input type="number" id="versionCode" min="1" step="1">
+    </div>
+  </div>
+  <p class="muted">সাবধান: ভেতরের নম্বরটা APK বানানোর সময় ফাইলের ভেতরেই বসে যায়, এই টুল ফাইল খুলে ওটা পড়তে পারে না। তাই যিনি APK বানিয়েছেন তাঁর কাছ থেকে জেনে নিন ভেতরে কত বসানো আছে, আর ঠিক সেই নম্বরটাই এখানে লিখুন। দুটো না মিললে মানুষ আপডেটের খবর পেলেও Android বসাতে দেবে না, বা বারবার একই আপডেট দেখাতে থাকবে।</p>
+
+  <label for="notes">কী বদলেছে, সহজ বাংলায়
+    <span class="hint">আপডেটের পর্দায় মানুষ ঠিক এই লেখাটাই পড়বে। ছোট ছোট লাইনে লিখুন, কারিগরি শব্দ ছাড়া। নতুন লাইন মানে পর্দাতেও নতুন লাইন।</span></label>
+  <textarea id="notes" placeholder="যেমন:&#10;সূরা কাহফের তাফসির যোগ হয়েছে।&#10;রিমাইন্ডারের একটা ভুল ঠিক করা হয়েছে।"></textarea>
+
+  <div class="checkline">
+    <input type="checkbox" id="tested">
+    <label for="tested" style="margin:0">আমি এই APK-টা আগে নিজের ফোনে পুরোনোটার ওপরে বসিয়ে দেখেছি, হিসাব আর সেটিংস ঠিক আছে।</label>
+  </div>
+  <p class="muted">এই ধাপটা বাদ দেবেন না। খারাপ সংস্করণ ছেড়ে ফেললে নম্বর কমিয়ে পেছনে যাওয়া যায় না — ঠিক করা সংস্করণ আরও বড় নম্বর দিয়ে আবার ছাড়তে হয়।</p>
+
+  <div id="apkMsg" class="msg"></div>
+  <button type="button" id="makeApk" class="big">আপডেটের ফাইলটা বানিয়ে দিন</button>
+  <div id="apkOut"></div>
+</section>
+
+<footer>তাসবিহ পাঠের অ্যাডমিন টুল — ফাইলটা আপনার ফোনেই রাখুন। এটা কারও কাছে পাঠানোর দরকার নেই, যদিও এর ভেতরে গোপন কিছু নেই।</footer>
+</main>
+
+<script>
+"use strict";
+var REPO = "itknowledgeacademy62-ai/tasbih-path";
+var UPDATE_URL = "https://raw.githubusercontent.com/" + REPO + "/main/update.json";
+var LINKS = {
+  repo: "https://github.com/" + REPO,
+  newRelease: "https://github.com/" + REPO + "/releases/new",
+  releases: "https://github.com/" + REPO + "/releases",
+  uploadContent: "https://github.com/" + REPO + "/upload/main/content",
+  uploadRoot: "https://github.com/" + REPO + "/upload/main"
+};
+var SURAH_NAMES_BN = ["আল-ফাতিহা","আল-বাকারা","আলে ইমরান","আন-নিসা","আল-মায়িদা","আল-আনআম","আল-আরাফ","আল-আনফাল","আত-তাওবা","ইউনুস","হুদ","ইউসুফ","আর-রাদ","ইবরাহিম","আল-হিজর","আন-নাহল","আল-ইসরা","আল-কাহফ","মারইয়াম","ত্বহা","আল-আম্বিয়া","আল-হাজ্জ","আল-মুমিনুন","আন-নূর","আল-ফুরকান","আশ-শুআরা","আন-নামল","আল-কাসাস","আল-আনকাবুত","আর-রূম","লুকমান","আস-সাজদা","আল-আহযাব","সাবা","ফাতির","ইয়াসিন","আস-সাফফাত","সোয়াদ","আয-যুমার","গাফির","ফুসসিলাত","আশ-শূরা","আয-যুখরুফ","আদ-দুখান","আল-জাসিয়া","আল-আহকাফ","মুহাম্মাদ","আল-ফাতহ","আল-হুজুরাত","কাফ","আয-যারিয়াত","আত-তূর","আন-নাজম","আল-কামার","আর-রাহমান","আল-ওয়াকিয়া","আল-হাদীদ","আল-মুজাদালা","আল-হাশর","আল-মুমতাহিনা","আস-সাফ","আল-জুমুআ","আল-মুনাফিকুন","আত-তাগাবুন","আত-তালাক","আত-তাহরীম","আল-মুলক","আল-কালাম","আল-হাক্কা","আল-মাআরিজ","নূহ","আল-জিন","আল-মুযযাম্মিল","আল-মুদ্দাসসির","আল-কিয়ামা","আল-ইনসান","আল-মুরসালাত","আন-নাবা","আন-নাযিয়াত","আবাসা","আত-তাকভীর","আল-ইনফিতার","আল-মুতাফফিফীন","আল-ইনশিকাক","আল-বুরূজ","আত-তারিক","আল-আলা","আল-গাশিয়া","আল-ফাজর","আল-বালাদ","আশ-শামস","আল-লাইল","আদ-দুহা","আশ-শারহ","আত-তীন","আল-আলাক","আল-কাদর","আল-বাইয়্যিনা","আয-যালযালা","আল-আদিয়াত","আল-কারিয়া","আত-তাকাসুর","আল-আসর","আল-হুমাযা","আল-ফীল","কুরাইশ","আল-মাউন","আল-কাউসার","আল-কাফিরুন","আন-নাসর","আল-মাসাদ","আল-ইখলাস","আল-ফালাক","আন-নাস"];
+/* আয়াতসংখ্যা অ্যাপের নিজের কুরআন-তথ্য থেকে নেওয়া, তাই অ্যাপ যা গ্রহণ করে তার সঙ্গে হুবহু মেলে */
+var AYAH_COUNTS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+var KIND_BN = {tafsir:"তাফসির", dua:"দোয়া", hadith:"হাদিস"};
+
+var current = null;      /* এখন ছাড়া update.json */
+var apkBytes = null, apkFileName = "";
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function bn(n){ return String(n).replace(/[0-9]/g,function(d){return "০১২৩৪৫৬৭৮৯"[+d];}); }
+function mb(n){ return (n/1048576).toFixed(1); }
+
+/* ---------- SHA-256 ---------- */
+function sha256Pure(bytes){
+  var K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var len=bytes.length, bitLen=len*8, padded=Array.prototype.slice.call(bytes);
+  padded.push(0x80); while(padded.length%64!==56) padded.push(0);
+  for(var s=56;s>=0;s-=8) padded.push(Math.floor(bitLen/Math.pow(2,s))%256);
+  function rotr(x,n){ return ((x>>>n)|(x<<(32-n)))>>>0; }
+  var w=new Array(64);
+  for(var chunk=0;chunk<padded.length;chunk+=64){
+    for(var t=0;t<16;t++) w[t]=((padded[chunk+t*4]<<24)|(padded[chunk+t*4+1]<<16)|(padded[chunk+t*4+2]<<8)|padded[chunk+t*4+3])>>>0;
+    for(var t2=16;t2<64;t2++){
+      var s0=(rotr(w[t2-15],7)^rotr(w[t2-15],18)^(w[t2-15]>>>3))>>>0;
+      var s1=(rotr(w[t2-2],17)^rotr(w[t2-2],19)^(w[t2-2]>>>10))>>>0;
+      w[t2]=(w[t2-16]+s0+w[t2-7]+s1)>>>0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(var j=0;j<64;j++){
+      var S1=(rotr(e,6)^rotr(e,11)^rotr(e,25))>>>0, ch=((e&f)^(~e&g))>>>0;
+      var temp1=(h+S1+ch+K[j]+w[j])>>>0;
+      var S0=(rotr(a,2)^rotr(a,13)^rotr(a,22))>>>0, maj=((a&b)^(a&c)^(b&c))>>>0;
+      var temp2=(S0+maj)>>>0;
+      h=g;g=f;f=e;e=(d+temp1)>>>0;d=c;c=b;b=a;a=(temp1+temp2)>>>0;
+    }
+    H=[(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0];
+  }
+  return H.map(function(x){ return ("00000000"+x.toString(16)).slice(-8); }).join("");
+}
+function sha256Bytes(bytes){
+  var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if(window.crypto && crypto.subtle && crypto.subtle.digest){
+    return crypto.subtle.digest("SHA-256", u8).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+    }).catch(function(){ return sha256Pure(u8); });
+  }
+  return Promise.resolve(sha256Pure(u8));
+}
+function utf8(text){ return new TextEncoder().encode(String(text)); }
+function jsonText(obj){ return JSON.stringify(obj, null, 2) + "\n"; }  /* make-update.py-র মতোই: ২ ফাঁক, শেষে নতুন লাইন, বাংলা হুবহু */
+
+/* ---------- এখনকার update.json ---------- */
+function parseCurrent(text){
+  var d;
+  try{ d = JSON.parse(String(text)); }catch(e){ throw new Error("লেখাটা পড়া গেল না — পুরো update.json ফাইলটাই দিয়েছেন তো?"); }
+  if(!d || typeof d!=="object" || Array.isArray(d)) throw new Error("এটা update.json মনে হচ্ছে না।");
+  if(!(Number(d.versionCode)>0) || !d.versionName) throw new Error("ফাইলে সংস্করণের নম্বর নেই, তাই এটা দিয়ে এগোনো যাবে না।");
+  if(!Array.isArray(d.contentPacks)) d.contentPacks = [];
+  return d;
+}
+function showMsg(el, kind, html){ el.className = "msg " + kind; el.innerHTML = html; }
+function hideMsg(el){ el.className="msg"; el.innerHTML=""; }
+function errorList(el, errs){
+  showMsg(el,"bad","<b>আগে এগুলো ঠিক করুন — এখনো কোনো ফাইল বানাইনি:</b><ul>" +
+    errs.map(function(e){return "<li>"+esc(e)+"</li>";}).join("") + "</ul>");
+  el.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function renderCurrent(source){
+  if(!current){ $("currentView").innerHTML=""; return; }
+  var packs = current.contentPacks;
+  var html = '<div class="kv">' +
+    "<b>অ্যাপের সংস্করণ</b><span>" + esc(current.versionName) + " <span class=muted>(ভেতরের নম্বর " + esc(current.versionCode) + ")</span></span>" +
+    "<b>আপডেটে যা লেখা</b><span>" + esc(String(current.notesBn||"").split("\n")[0]) + "</span>" +
+    "<b>লেখার প্যাক</b><span>" + (packs.length ? bn(packs.length)+"টা" : "এখনো একটাও ছাড়া হয়নি") + "</span></div>";
+  if(packs.length){
+    html += "<ul>" + packs.map(function(p){
+      return "<li><b>"+esc(p.titleBn)+"</b> — "+esc(KIND_BN[p.kind]||p.kind)+", সংস্করণ "+bn(p.version)+" <span class=muted>(পরিচয়: <code>"+esc(p.id)+"</code>)</span></li>";
+    }).join("") + "</ul>";
+  }
+  $("currentView").innerHTML = html;
+  showMsg($("currentMsg"),"ok","হয়ে গেছে — " + esc(source) + " থেকে এখনকার অবস্থাটা পেয়েছি। এবার নিচে এগোন।");
+  /* নতুন সংস্করণের ঘরগুলো আগাম বসিয়ে দেওয়া, যাতে নম্বরে ভুল না হয় */
+  $("versionCode").value = Number(current.versionCode) + 1;
+  $("versionName").value = suggestVersionName(String(current.versionName));
+  notePackId();
+}
+function suggestVersionName(v){
+  var m = /^(\d+)\.(\d+)$/.exec(v.trim());
+  return m ? m[1] + "." + (Number(m[2])+1) : "";
+}
+function loadCurrent(){
+  showMsg($("currentMsg"),"warn","ইন্টারনেট থেকে এখনকার আপডেটের খবরটা আনা হচ্ছে…");
+  return fetch(UPDATE_URL + "?t=" + Date.now(), {cache:"no-store"}).then(function(r){
+    if(!r.ok) throw new Error("সার্ভার " + r.status + " উত্তর দিয়েছে");
+    return r.text();
+  }).then(function(t){
+    current = parseCurrent(t); renderCurrent("GitHub");
+  }).catch(function(e){
+    showMsg($("currentMsg"),"bad","ইন্টারনেট থেকে আনা গেল না ("+esc(e.message||e)+")। চিন্তা নেই — নিচের <b>“ইন্টারনেটে না এলে নিজে দিন”</b> বোতামে চেপে ফাইলটা বেছে দিন, অথবা লেখাটা বসিয়ে দিন। নেট ঠিক হলে “আবার আনুন”-এও চাপতে পারেন।");
+    $("manualBox").classList.remove("hidden");
+  });
+}
+
+/* ---------- প্যাক ---------- */
+var itemSeq = 0;
+function itemHTML(kind, n){
+  var head = {tafsir:"তাফসির", dua:"দোয়া", hadith:"হাদিস"}[kind] + " " + bn(n);
+  var f = "";
+  if(kind==="tafsir"){
+    f = '<label>কোন সূরা?</label><select data-f="surah">' +
+      SURAH_NAMES_BN.map(function(name,i){ return '<option value="'+(i+1)+'">'+bn(i+1)+'. '+esc(name)+' ('+bn(AYAH_COUNTS[i])+' আয়াত)</option>'; }).join("") +
+      '</select><div class="row"><div><label>কত নম্বর আয়াত থেকে?</label><input type="number" data-f="ayahFrom" min="1"></div>' +
+      '<div><label>কত নম্বর আয়াত পর্যন্ত?<span class="hint">একটা আয়াত হলে দুই ঘরে একই নম্বর</span></label><input type="number" data-f="ayahTo" min="1"></div></div>' +
+      '<label>তাফসিরের বইয়ের নাম<span class="hint">যেমন: তাফসির ইবনে কাসির (বাংলা)</span></label><input type="text" data-f="bookTitleBn" maxlength="120">' +
+      '<label>বইয়ের ইংরেজি ছোট নাম <span class="hint">ঐচ্ছিক, যেমন ibnKathir — ফাঁকা রাখলে চলবে</span></label><input type="text" data-f="book" maxlength="40" autocapitalize="none" spellcheck="false">' +
+      '<label>তাফসিরের লেখাটা</label><textarea data-f="text"></textarea>';
+  } else if(kind==="dua"){
+    f = '<label>দোয়ার নাম<span class="hint">যেমন: ঘুমানোর আগের দোয়া — একই নামের দোয়া অ্যাপ দুবার দেখায় না</span></label><input type="text" data-f="title" maxlength="200">' +
+      '<label>কোন ভাগে পড়বে?<span class="hint">যেমন: সকাল-সন্ধ্যা — ফাঁকা রাখলে “আরও দোয়া” ভাগে যাবে</span></label><input type="text" data-f="category" maxlength="60">' +
+      '<label>আরবি লেখাটা</label><textarea class="small" data-f="arabic" dir="rtl"></textarea>' +
+      '<label>বাংলা অর্থ</label><textarea class="small" data-f="meaning"></textarea>' +
+      '<label>উৎস<span class="hint">যেমন: সহিহ বুখারি ৬৩২৪ — ফাঁকা রাখা যায়, তবে লিখে দেওয়াই ভালো</span></label><input type="text" data-f="source" maxlength="200">';
+  } else {
+    f = '<label>হাদিসের লেখাটা, বাংলায়</label><textarea data-f="text"></textarea>' +
+      '<label>উৎস<span class="hint">যেমন: সহিহ মুসলিম ২৬৯৯</span></label><input type="text" data-f="source" maxlength="200">' +
+      '<label>এ থেকে শিক্ষা <span class="hint">ঐচ্ছিক</span></label><textarea class="small" data-f="lesson"></textarea>';
+  }
+  return '<h4>'+head+'</h4>' + f + '<button type="button" class="danger" data-del="1">এইটা বাদ দিন</button>';
+}
+function addItem(){
+  var kind = $("packKind").value;
+  var div = document.createElement("div");
+  div.className = "item"; div.dataset.seq = (++itemSeq);
+  div.innerHTML = itemHTML(kind, $("items").children.length + 1);
+  div.querySelector("[data-del]").addEventListener("click", function(){
+    if($("items").children.length <= 1){ alert("অন্তত একটা থাকতে হবে — ফাঁকা প্যাক অ্যাপ নেবে না।"); return; }
+    div.remove(); renumber();
+  });
+  $("items").appendChild(div); renumber();
+  return div;
+}
+function renumber(){
+  var kind = $("packKind").value;
+  Array.prototype.forEach.call($("items").children, function(div,i){
+    div.querySelector("h4").textContent = KIND_BN[kind] + " " + bn(i+1);
+  });
+  $("itemsHead").textContent = "ভেতরের " + KIND_BN[kind] + "গুলো (" + bn($("items").children.length) + "টা)";
+}
+function field(div, name){ var el = div.querySelector('[data-f="'+name+'"]'); return el ? el.value : ""; }
+
+function collectPack(){
+  var errs = [], kind = $("packKind").value;
+  var title = $("packTitle").value.trim(), id = $("packId").value.trim();
+  if(!current) errs.push("আগে ওপরে এখনকার অবস্থাটা আনুন — ওটা ছাড়া নতুন ফাইল বানালে পুরোনো প্যাকগুলো তালিকা থেকে হারিয়ে যাবে।");
+  if(!title) errs.push("প্যাকের বাংলা নামটা লিখুন।");
+  if(!/^[a-z0-9][a-z0-9-]*$/.test(id)) errs.push("ইংরেজি ছোট পরিচয়টা ঠিক নেই: শুধু ছোট হাতের ইংরেজি অক্ষর, সংখ্যা আর ড্যাশ চলবে, ফাঁক বা বাংলা চলবে না। যেমন tafsir-kahf");
+  var old = current ? current.contentPacks.filter(function(p){return p.id===id;})[0] : null;
+  if(old && old.kind !== kind) errs.push("“"+id+"” পরিচয়ে আগেই একটা "+KIND_BN[old.kind]+"র প্যাক আছে। একই পরিচয়ে অন্য ধরনের প্যাক ছাড়লে অ্যাপ ওটা বাতিল করে দেবে — আলাদা পরিচয় দিন।");
+  var items = [];
+  Array.prototype.forEach.call($("items").children, function(div,i){
+    var n = KIND_BN[kind] + " " + bn(i+1) + ": ";
+    if(kind==="tafsir"){
+      var surah = Number(field(div,"surah")), from = Number(field(div,"ayahFrom")), to = Number(field(div,"ayahTo"));
+      var total = AYAH_COUNTS[surah-1], text = field(div,"text").trim();
+      if(!Number.isInteger(from) || from<1) errs.push(n+"কত নম্বর আয়াত থেকে, সেটা লিখুন।");
+      else if(from>total) errs.push(n+"সূরা "+SURAH_NAMES_BN[surah-1]+"য় আয়াত আছে "+bn(total)+"টা, কিন্তু আপনি শুরু লিখেছেন "+bn(from)+"। অ্যাপ এই লেখাটা চুপচাপ বাদ দিয়ে দিত।");
+      if(!Number.isInteger(to) || to<1) errs.push(n+"কত নম্বর আয়াত পর্যন্ত, সেটা লিখুন।");
+      else if(to>total) errs.push(n+"সূরা "+SURAH_NAMES_BN[surah-1]+"য় আয়াত "+bn(total)+"টা, শেষ "+bn(to)+" হতে পারে না।");
+      if(Number.isInteger(from) && Number.isInteger(to) && to<from) errs.push(n+"শেষের আয়াত শুরুর আগে হয়ে গেছে ("+bn(from)+" থেকে "+bn(to)+")।");
+      if(!text) errs.push(n+"তাফসিরের লেখাটা ফাঁকা।");
+      items.push({surah:surah, ayahFrom:from, ayahTo:to,
+        book:(field(div,"book").trim()||"pack").slice(0,40),
+        bookTitleBn:(field(div,"bookTitleBn").trim()||"তাফসির").slice(0,120), text:text});
+    } else if(kind==="dua"){
+      var t=field(div,"title").trim(), ar=field(div,"arabic").trim(), me=field(div,"meaning").trim();
+      if(!t) errs.push(n+"দোয়ার নামটা লিখুন।");
+      if(!ar) errs.push(n+"আরবি লেখাটা ফাঁকা — আরবি ছাড়া অ্যাপ দোয়াটা দেখাবে না।");
+      if(!me) errs.push(n+"বাংলা অর্থটা ফাঁকা।");
+      items.push({id:(id+"-"+(i+1)).slice(0,80), category:(field(div,"category").trim()||"আরও দোয়া").slice(0,60),
+        title:t.slice(0,200), arabic:ar, meaning:me, source:field(div,"source").trim().slice(0,200)});
+    } else {
+      var tx=field(div,"text").trim();
+      if(!tx) errs.push(n+"হাদিসের লেখাটা ফাঁকা।");
+      items.push({id:(id+"-"+(i+1)).slice(0,80), text:tx,
+        source:field(div,"source").trim().slice(0,200), lesson:field(div,"lesson").trim()});
+    }
+  });
+  if(kind==="dua"){
+    var seen={}, dup=[];
+    items.forEach(function(it){ if(it.title && seen[it.title]) dup.push(it.title); seen[it.title]=1; });
+    if(dup.length) errs.push("একই নামের দোয়া দুবার আছে ("+dup.join(", ")+") — অ্যাপ একটাই দেখাবে, তাই নাম দুটো আলাদা করুন।");
+  }
+  return {errs:errs, old:old,
+    pack:{format:"tasbih-content-pack", formatVersion:1, id:id, titleBn:title,
+      version: old ? Number(old.version)+1 : 1, kind:kind, items:items}};
+}
+function orderedUpdate(d){
+  var order=["versionCode","versionName","notesBn","apkUrl","sha256","sizeBytes","contentPacks"], out={};
+  order.forEach(function(k){ if(k in d) out[k]=d[k]; });
+  Object.keys(d).forEach(function(k){ if(!(k in out)) out[k]=d[k]; });
+  return out;
+}
+function updateForPack(cur, pack, packSha){
+  var d = JSON.parse(JSON.stringify(cur));
+  var entry = {id:pack.id, titleBn:pack.titleBn, version:pack.version,
+    url:"https://raw.githubusercontent.com/"+REPO+"/main/content/"+pack.id+".json",
+    sha256:packSha, kind:pack.kind};
+  d.contentPacks = (d.contentPacks||[]).filter(function(p){return p.id!==pack.id;}).concat([entry]);
+  return orderedUpdate(d);
+}
+function updateForApk(cur, o){
+  var d = JSON.parse(JSON.stringify(cur));
+  d.versionCode = o.versionCode; d.versionName = o.versionName; d.notesBn = o.notesBn;
+  d.apkUrl = "https://github.com/"+REPO+"/releases/download/v"+o.versionName+"/TasbihPath.apk";
+  d.sha256 = o.sha256; d.sizeBytes = o.sizeBytes;
+  if(!Array.isArray(d.contentPacks)) d.contentPacks=[];
+  return orderedUpdate(d);
+}
+function downloadLink(name, bytes, label, cls){
+  var a=document.createElement("a");
+  a.className="dl"+(cls?" "+cls:""); a.textContent=label; a.download=name;
+  a.href=URL.createObjectURL(new Blob([bytes],{type:"application/octet-stream"}));
+  return a;
+}
+function phoneNote(){
+  return '<p class="muted">ফোনে একই নামের ফাইল আগে থাকলে ব্রাউজার নতুনটার নামের পাশে (1) বসিয়ে দিতে পারে, যেমন <code>update (1).json</code>। GitHub-এ তোলার আগে Files অ্যাপে দেখে নেবেন নামটা হুবহু ঠিক আছে কিনা — নাম বদলে গেলে অ্যাপ ফাইলটা খুঁজেই পাবে না। দরকার হলে পুরোনোটা মুছে তারপর নামান।</p>';
+}
+
+function makePack(){
+  hideMsg($("packMsg")); $("packOut").innerHTML="";
+  var r = collectPack();
+  if(r.errs.length){ errorList($("packMsg"), r.errs); return Promise.resolve(false); }
+  var packText = jsonText(r.pack), packBytes = utf8(packText);
+  return sha256Bytes(packBytes).then(function(sha){
+    var upd = updateForPack(current, r.pack, sha);
+    var out = $("packOut");
+    out.innerHTML = '<h3>তৈরি — এবার ফাইল দুটো নামান</h3>' +
+      '<p>“'+esc(r.pack.titleBn)+'”, সংস্করণ '+bn(r.pack.version)+', ভেতরে '+bn(r.pack.items.length)+'টা '+KIND_BN[r.pack.kind]+'।' +
+      (r.old ? ' এটা আগের প্যাকটারই নতুন সংস্করণ, তাই যাদের ফোনে পুরোনোটা বসানো আছে তারা “নতুনটা বসান” বোতাম দেখবে।' : '') + '</p>';
+    out.appendChild(downloadLink(r.pack.id+".json", packBytes, "১. "+r.pack.id+".json নামান"));
+    out.appendChild(downloadLink("update.json", utf8(jsonText(upd)), "২. update.json নামান", "gold"));
+    var div=document.createElement("div");
+    div.innerHTML = phoneNote() +
+      '<div class="order">ক্রমটা এটাই, উল্টো নয়:<br>আগে '+esc(r.pack.id)+'.json<br><span class="last">সবার শেষে update.json</span></div>' +
+      '<p>উল্টো করলে মাঝখানের সময়টায় সবার অ্যাপে প্যাকটার নাম দেখা যাবে, কিন্তু নামাতে গেলে ফাইলটা পাবে না।</p>' +
+      '<h3>GitHub-এ তোলা, ধাপে ধাপে</h3><ol class="check">' +
+      '<li><a href="'+LINKS.repo+'" target="_blank" rel="noopener">GitHub-এ আপনার জায়গাটা</a> খুলুন আর নিজের অ্যাকাউন্টে লগইন করুন। পাসওয়ার্ডটা শুধু GitHub-এর পর্দাতেই দেবেন, এই টুলে নয়, চ্যাটেও নয়।</li>' +
+      '<li><a href="'+LINKS.uploadContent+'" target="_blank" rel="noopener">content ফোল্ডারে তোলার পর্দা</a> খুলুন। ফোনে <b>“choose your files”</b> লেখাটায় চাপ দিন, তারপর Download ফোল্ডার থেকে <code>'+esc(r.pack.id)+'.json</code> বাছুন।</li>' +
+      '<li>নিচে সবুজ <b>Commit changes</b> বোতামে চাপ দিন। ফাইলটা তালিকায় দেখা গেলে এই ধাপ শেষ।</li>' +
+      '<li>এবার <a href="'+LINKS.uploadRoot+'" target="_blank" rel="noopener">মূল জায়গায় তোলার পর্দা</a> খুলে একইভাবে <code>update.json</code> বাছুন। একই নামের ফাইল আগেই আছে বলে GitHub জানাতে পারে যে ওটা বদলে যাবে — সেটাই চাই, <b>Commit changes</b> চাপুন।</li>' +
+      '<li>কয়েক মিনিট অপেক্ষা করুন, GitHub কিছুক্ষণ পুরোনো ফাইলটা ধরে রাখে। তারপর নিজের ফোনে অ্যাপ খুলে সেটিংস → “নতুন প্যাক আছে কিনা দেখুন” চাপুন। “'+esc(r.pack.titleBn)+'” দেখা গেলে আর নামানো গেলে বুঝবেন সবার কাছেই পৌঁছেছে।</li></ol>' +
+      '<p class="muted">ফাইলটা তোলার পর GitHub-এর পর্দায় বসে ওটা সম্পাদনা করবেন না — একটা অক্ষর বা লাইন-ভাঙা বদলে গেলেই যাচাই-চিহ্ন মিলবে না, আর অ্যাপ প্যাকটা বাতিল করে দেবে। শোধরাতে হলে এই টুল দিয়েই আবার বানিয়ে তুলুন।</p>';
+    out.appendChild(div);
+    out.scrollIntoView({behavior:"smooth"});
+    return {pack:r.pack, sha256:sha, update:upd};
+  });
+}
+
+/* ---------- APK ---------- */
+function checkApk(bytes, name){
+  var errs=[];
+  if(!bytes || !bytes.length) errs.push("APK ফাইলটা বাছুন — তৈরি ফাইল ছাড়া এই টুল কিছু বানাতে পারবে না।");
+  else if(!(bytes[0]===0x50 && bytes[1]===0x4b)) errs.push("“"+name+"” ফাইলটা APK মনে হচ্ছে না (ভেতরটা APK-র মতো শুরু হয়নি)। ঠিক ফাইলটা বেছেছেন তো?");
+  else if(bytes.length < 100000) errs.push("ফাইলটা অস্বাভাবিক ছোট ("+mb(bytes.length)+" MB) — তাসবিহ পাঠের APK দেড় মেগাবাইটের বেশি হওয়ার কথা। ভুল ফাইল বাছলেন কিনা দেখুন।");
+  return errs;
+}
+function makeApk(){
+  hideMsg($("apkMsg")); $("apkOut").innerHTML="";
+  var errs = checkApk(apkBytes, apkFileName);
+  var name = $("versionName").value.trim(), code = Number($("versionCode").value), notes = $("notes").value.trim();
+  if(!current) errs.push("আগে ওপরে এখনকার অবস্থাটা আনুন — নইলে লেখার প্যাকগুলো তালিকা থেকে হারিয়ে যাবে, আর নম্বরটা বড় হলো কিনা তাও বোঝা যাবে না।");
+  if(!/^\d+(\.\d+)*$/.test(name)) errs.push("মানুষ যে নম্বরটা দেখবে সেটা সংখ্যায় লিখুন, যেমন 2.1 (বাংলা সংখ্যা বা “v” বসাবেন না)।");
+  if(current && name === String(current.versionName)) errs.push("নম্বরটা এখনকারটাই ("+name+") — GitHub-এ v"+name+" নামের রিলিজ আগেই আছে, আর মানুষও বুঝবে না কোনটা নতুন। পরের নম্বরটা দিন।");
+  if(!Number.isInteger(code) || code<1) errs.push("ভেতরের নম্বরটা (versionCode) পুরো সংখ্যায় লিখুন।");
+  else if(current && code <= Number(current.versionCode)) errs.push("ভেতরের নম্বরটা আগের চেয়ে বড় হতে হবে: এখন আছে "+current.versionCode+", আপনি লিখেছেন "+code+"। ছোট বা সমান হলে অ্যাপ এটাকে আপডেটই বলবে না, Android-ও বসাতে দেবে না।");
+  if(!notes) errs.push("কী বদলেছে, সেটা বাংলায় লিখুন — আপডেটের পর্দায় মানুষ ওটাই পড়ে সিদ্ধান্ত নেবে।");
+  if(!$("tested").checked) errs.push("নিজের ফোনে বসিয়ে দেখার ঘরটায় টিক দেননি। সত্যিই দেখে থাকলে টিক দিন; না দেখে থাকলে আগে দেখে নিন।");
+  if(errs.length){ errorList($("apkMsg"), errs); return Promise.resolve(false); }
+  return sha256Bytes(apkBytes).then(function(sha){
+    var upd = updateForApk(current, {versionCode:code, versionName:name, notesBn:notes, sha256:sha, sizeBytes:apkBytes.length});
+    var tag = "v"+name, out = $("apkOut");
+    out.innerHTML = '<h3>তৈরি — সংস্করণ '+esc(name)+'</h3><div class="kv">' +
+      '<b>ভেতরের নম্বর</b><span>'+code+'</span><b>আকার</b><span>'+mb(apkBytes.length)+' MB ('+apkBytes.length+' বাইট)</span>' +
+      '<b>যাচাই-চিহ্ন</b><span><code>'+sha+'</code></span>' +
+      '<b>রিলিজের ট্যাগ</b><span><code>'+esc(tag)+'</code> — হুবহু এটাই দিতে হবে</span></div>' +
+      '<p class="muted">যাচাই-চিহ্নটা হাতে কপি করার দরকার নেই, ফাইলের ভেতরেই বসিয়ে দিয়েছি।</p>';
+    if(apkFileName !== "TasbihPath.apk")
+      out.appendChild(downloadLink("TasbihPath.apk", apkBytes, "১. APK-টা ঠিক নামে নামান (TasbihPath.apk)"));
+    out.appendChild(downloadLink("update.json", utf8(jsonText(upd)), (apkFileName!=="TasbihPath.apk"?"২. ":"")+"update.json নামান", "gold"));
+    var div=document.createElement("div");
+    div.innerHTML = phoneNote() +
+      '<div class="order">ক্রমটা এটাই, উল্টো নয়:<br>আগে রিলিজে APK<br><span class="last">সবার শেষে update.json</span></div>' +
+      '<p>উল্টো করলে মাঝখানের সময়টায় সবাই আপডেটের খবর পাবে, কিন্তু ডাউনলোড চাপলে ফাইলটা পাবে না।</p>' +
+      '<h3>GitHub-এ তোলা, ধাপে ধাপে</h3><ol class="check">' +
+      '<li><a href="'+LINKS.repo+'" target="_blank" rel="noopener">GitHub-এ আপনার জায়গাটা</a> খুলে নিজের অ্যাকাউন্টে লগইন করুন।</li>' +
+      '<li><a href="'+LINKS.newRelease+'" target="_blank" rel="noopener">নতুন রিলিজের পর্দা</a> খুলুন। <b>Choose a tag</b> ঘরে লিখুন <code>'+esc(tag)+'</code>, তারপর নিচে আসা <b>“Create new tag: '+esc(tag)+'”</b> লেখাটায় চাপ দিন।</li>' +
+      '<li><b>Release title</b>-এ লিখুন “তাসবিহ পাঠ '+esc(name)+'”, আর বর্ণনার ঘরে বাংলায় লিখুন কী বদলেছে।</li>' +
+      '<li>“Attach binaries…” লেখা জায়গাটায় চাপ দিয়ে <code>TasbihPath.apk</code> ফাইলটা বাছুন। ফোনে আপলোড শেষ হওয়া পর্যন্ত অপেক্ষা করুন — নামটা তালিকায় উঠলে তবেই শেষ।</li>' +
+      '<li>সবুজ <b>Publish release</b> বোতামে চাপ দিন। <a href="'+LINKS.releases+'" target="_blank" rel="noopener">রিলিজের তালিকায়</a> '+esc(tag)+' দেখা গেলে এই ধাপ শেষ।</li>' +
+      '<li>এবার <a href="'+LINKS.uploadRoot+'" target="_blank" rel="noopener">মূল জায়গায় তোলার পর্দা</a> খুলে <b>“choose your files”</b> চেপে <code>update.json</code> বাছুন, তারপর <b>Commit changes</b>। পুরোনো update.json-টা বদলে যাবে, সেটাই চাই।</li>' +
+      '<li>কয়েক মিনিট পর নিজের ফোনে অ্যাপ খুলে সেটিংস → “আপডেট আছে কিনা দেখুন” চাপুন। নিজে আগেই নতুনটা বসিয়ে থাকলে অ্যাপ বলবে আপনি সর্বশেষ সংস্করণেই আছেন — ওই লাইনটা দেখলেই বুঝবেন পুরো পথটা কাজ করছে।</li></ol>' +
+      '<p class="muted">যাদের ফোনে ২.০-এর আগের সংস্করণ আছে, তারা এই খবরটা পাবে না — ওই সংস্করণে আপডেট দেখার ব্যবস্থাটাই ছিল না। তাদের একবার হাতে ফাইলটা পৌঁছে দিতে হবে। আর Android চুপচাপ ইনস্টল করতে দেয় না, প্রতিবার ব্যবহারকারীকে নিজে চাপ দিতে হবে।</p>';
+    out.appendChild(div);
+    out.scrollIntoView({behavior:"smooth"});
+    return {sha256:sha, update:upd};
+  });
+}
+
+/* ---------- জোড়া লাগানো ---------- */
+function setMode(pack){
+  $("tabPack").className = pack?"on":""; $("tabApk").className = pack?"":"on";
+  $("packCard").classList.toggle("hidden", !pack);
+  $("apkCard").classList.toggle("hidden", pack);
+  $("modeHint").textContent = pack
+    ? "শুধু লেখা যোগ করা বা শোধরানো হলে এটাই যথেষ্ট, আর এটা পুরোটাই আপনি ফোন থেকে নিজে করতে পারবেন।"
+    : "অ্যাপের সুবিধা, রং বা ভুল বদলালে নতুন সংস্করণ লাগে। তৈরি APK হাতে থাকলে বাকিটা এখান থেকেই হবে।";
+}
+function notePackId(){
+  var id = $("packId").value.trim();
+  var old = current && id ? current.contentPacks.filter(function(p){return p.id===id;})[0] : null;
+  if(old) showMsg($("packIdNote"),"warn","এই পরিচয়ে “"+esc(old.titleBn)+"” (সংস্করণ "+bn(old.version)+") আগেই আছে। এখন যা বানাবেন তা ওটার সংস্করণ "+bn(Number(old.version)+1)+" হবে, আর ভেতরে <b>পুরো লেখাটাই</b> আবার দিতে হবে — শুধু বদলানোটুকু দিলে বাকিটা সবার ফোন থেকে হারিয়ে যাবে।");
+  else hideMsg($("packIdNote"));
+}
+$("tabPack").addEventListener("click", function(){ setMode(true); });
+$("tabApk").addEventListener("click", function(){ setMode(false); });
+$("fetchBtn").addEventListener("click", loadCurrent);
+$("manualToggle").addEventListener("click", function(){ $("manualBox").classList.toggle("hidden"); });
+$("pasteBtn").addEventListener("click", function(){
+  try{ current = parseCurrent($("currentPaste").value); renderCurrent("আপনার বসানো লেখা"); }
+  catch(e){ showMsg($("currentMsg"),"bad",esc(e.message)); }
+});
+$("currentFile").addEventListener("change", function(ev){
+  var f = ev.target.files[0]; if(!f) return;
+  f.text().then(function(t){ current = parseCurrent(t); renderCurrent("আপনার বাছা ফাইল"); })
+   .catch(function(e){ showMsg($("currentMsg"),"bad",esc(e.message||e)); });
+});
+$("packKind").addEventListener("change", function(){
+  if($("items").children.length && !confirm("ধরন বদলালে নিচে যা লিখেছেন তা মুছে যাবে। বদলাবেন?")){
+    this.value = this.dataset.prev || "tafsir"; return;
+  }
+  this.dataset.prev = this.value;
+  $("items").innerHTML=""; $("packOut").innerHTML=""; addItem();
+});
+$("packKind").dataset.prev = "tafsir";
+$("packId").addEventListener("input", notePackId);
+$("addItem").addEventListener("click", function(){ addItem().scrollIntoView({behavior:"smooth"}); });
+$("makePack").addEventListener("click", makePack);
+$("makeApk").addEventListener("click", makeApk);
+$("apkFile").addEventListener("change", function(ev){
+  var f = ev.target.files[0]; if(!f) return;
+  apkFileName = f.name;
+  f.arrayBuffer().then(function(buf){
+    apkBytes = new Uint8Array(buf);
+    var errs = checkApk(apkBytes, apkFileName);
+    $("apkInfo").innerHTML = errs.length
+      ? '<div class="msg bad">'+errs.map(esc).join("<br>")+'</div>'
+      : '<div class="msg ok">পেয়েছি: <b>'+esc(apkFileName)+'</b>, '+mb(apkBytes.length)+' MB।' +
+        (apkFileName!=="TasbihPath.apk" ? ' নামটা <code>TasbihPath.apk</code> নয়, তাই শেষে ঠিক নামে নামিয়ে নেওয়ার বোতামও দেব।' : '') + '</div>';
+  });
+});
+addItem(); setMode(true); loadCurrent();
+
+/* পরীক্ষার জন্য ভেতরের হিসাবগুলো খোলা রাখা — এতে গোপন কিছু নেই */
+window.AdminCore = {sha256Bytes:sha256Bytes, sha256Pure:sha256Pure, parseCurrent:parseCurrent,
+  collectPack:collectPack, updateForPack:updateForPack, updateForApk:updateForApk,
+  checkApk:checkApk, jsonText:jsonText, utf8:utf8, AYAH_COUNTS:AYAH_COUNTS,
+  get current(){return current;}, set current(v){current=v; renderCurrent("পরীক্ষা");},
+  setApk:function(bytes,name){apkBytes=bytes; apkFileName=name;},
+  makePack:makePack, makeApk:makeApk, addItem:addItem};
+</script>
+</body>
+</html>
